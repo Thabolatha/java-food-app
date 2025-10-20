@@ -1,0 +1,119 @@
+import java.util.*;
+
+public class FoodDeliveryApp {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        // Menu items and prices
+        Map<String, Double> menu = new LinkedHashMap<>();
+        menu.put("Pizza", 150.00);
+        menu.put("Burger", 88.00);
+        menu.put("Pasta", 170.00);
+        menu.put("Chips", 25.00);
+        menu.put("Green Salad", 45.00);
+
+        final double VAT = 0.15;
+        final double DELIVERY_FEE = 23.50;
+
+        Map<String, Integer> order = new LinkedHashMap<>();
+
+        System.out.println("=== Welcome to FastWay Delivery ===");
+        System.out.println("Here’s our menu:");
+        for (String item : menu.keySet()) {
+            System.out.println(item + " - R" + menu.get(item));
+        }
+
+        String choice;
+
+        do {
+            System.out.print("\nEnter food name (or 'done' to finish): ");
+            choice = input.nextLine().trim();
+
+            if (choice.equalsIgnoreCase("done")) {
+                break;
+            }
+
+            // Check if item exists in menu (case-insensitive)
+            String selectedItem = null;
+            for (String item : menu.keySet()) {
+                if (item.equalsIgnoreCase(choice)) {
+                    selectedItem = item;
+                    break;
+                }
+            }
+
+            if (selectedItem == null) {
+                System.out.println("Item not found, please try again.");
+                continue;
+            }
+
+            System.out.print("Enter quantity for " + selectedItem + ": ");
+            int quantity = 0;
+
+            while (true) {
+                try {
+                    quantity = input.nextInt();
+                    input.nextLine(); // clear the newline
+                    if (quantity > 0) break;
+                    System.out.print("Please enter a valid quantity: ");
+                } catch (InputMismatchException e) {
+                    System.out.print("Invalid number, try again: ");
+                    input.nextLine();
+                }
+            }
+
+            // Add item to the order (update if already added)
+            order.put(selectedItem, order.getOrDefault(selectedItem, 0) + quantity);
+            System.out.println(quantity + " x " + selectedItem + " added to your order.");
+
+            // Show small running summary after each item
+            System.out.println("\n--- Current Order ---");
+            for (Map.Entry<String, Integer> entry : order.entrySet()) {
+                double price = menu.get(entry.getKey());
+                double total = price * entry.getValue();
+                System.out.println(entry.getValue() + " x " + entry.getKey() + " = R" + total);
+            }
+
+        } while (true);
+
+        if (order.isEmpty()) {
+            System.out.println("\nYou didn’t order anything. Goodbye!");
+            input.close();
+            return;
+        }
+
+        // Final order summary
+        double subtotal = 0;
+        System.out.println("\n=== Order Summary ===");
+        for (Map.Entry<String, Integer> entry : order.entrySet()) {
+            double price = menu.get(entry.getKey());
+            double totalItem = price * entry.getValue();
+            subtotal += totalItem;
+            System.out.println(entry.getValue() + " x " + entry.getKey() + " = R" + totalItem);
+        }
+
+        double vat = subtotal * VAT;
+        double total = subtotal + vat + DELIVERY_FEE;
+
+        System.out.println("\nSubtotal: R" + String.format("%.2f", subtotal));
+        System.out.println("VAT (15%): R" + String.format("%.2f", vat));
+        System.out.println("Delivery Fee: R" + String.format("%.2f", DELIVERY_FEE));
+        System.out.println("Total: R" + String.format("%.2f", total));
+
+        // Order tracking simulation
+        System.out.println("\n--- Order Status ---");
+        String[] stages = {"Order Received", "Preparing", "Out for Delivery", "Delivered"};
+        for (String stage : stages) {
+            System.out.println(stage + "...");
+            try {
+                Thread.sleep(1500);
+            } catch (InterruptedException e) {
+                System.out.println("Tracking interrupted.");
+            }
+        }
+
+        System.out.println("\nYour order is confirmed and will be delivered soon!");
+        System.out.println("Thank you for ordering with FastWay!");
+        input.close();
+    }
+}
